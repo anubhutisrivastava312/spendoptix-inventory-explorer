@@ -149,6 +149,22 @@ aside.drawer{border-radius:18px 0 0 18px}
 footer{text-align:center}
 .dhead .btn{color:var(--ink);background:#fff}
 .dhead .btn[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.guide{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:16px;padding:18px 20px;margin-top:22px;box-shadow:var(--shadow)}
+.g-top{display:flex;gap:14px;justify-content:space-between;align-items:flex-start}
+.g-h{margin:0 0 6px;font-size:20px}.g-p{margin:0;max-width:900px}
+.g-steps{list-style:none;padding:0;margin:14px 0 6px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.g-steps li{display:flex;gap:10px;background:var(--soft);border-radius:12px;padding:12px;font-size:14px}
+.g-n{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:50%;background:var(--sky);color:#fff;font-weight:700;font-size:13px}
+.g-act{margin:10px 0 4px}.g-act .btn{white-space:normal;text-align:left}
+.g-gloss summary{cursor:pointer;color:var(--sky);font-weight:600;margin-top:8px}
+.g-gloss dl{display:grid;grid-template-columns:200px minmax(0,1fr);gap:6px 14px;font-size:13.5px;margin:10px 0 0}
+.g-gloss dt{font-weight:600}.g-gloss dd{margin:0;color:var(--mute)}
+@media(max-width:600px){.g-gloss dl{grid-template-columns:minmax(0,1fr)}.g-top{flex-direction:column}}
+.g-show{margin-top:18px}
+.step-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:16px;margin:22px 0 4px}
+.step-l .note{font-family:Inter,sans-serif;font-weight:400}
+.brief{margin-top:6px}
 </style>
 </head>
 <body>
@@ -165,6 +181,35 @@ footer{text-align:center}
 
 <main class="wrap">
 <section id="viewExplorer">
+ <div class="guide" id="guide">
+  <div class="g-top">
+   <div>
+    <h2 class="g-h">What is this?</h2>
+    <p class="g-p">A tool for <b>media planners</b> to find where to place ads in India. It lists 26 OTT, CTV (smart-TV), app and website properties such as JioHotstar, ZEE5 and Cricbuzz, with their ad price (CPM), monthly users and estimated audience. Tell it who you want to reach, and it shows which properties fit, how many people you can reach on each and what it will cost.</p>
+   </div>
+   <button class="btn" id="guideHide" aria-label="Hide this guide">Hide guide</button>
+  </div>
+  <ol class="g-steps">
+   <li><span class="g-n">1</span><div><b>Describe your campaign</b><br>Type a brief in plain words (or pick filters below) and press <i>Set filters from brief</i>.</div></li>
+   <li><span class="g-n">2</span><div><b>Press Apply</b><br>Results, totals and metro bars update to show only properties that match every filter.</div></li>
+   <li><span class="g-n">3</span><div><b>Explore and plan</b><br>Click any row to see all its details and <i>how each number was estimated</i>. Star rows to shortlist, enter a budget, export CSV.</div></li>
+  </ol>
+  <div class="g-act"><button class="btn pri" id="guideTry">▶ Try an example: “women 25–34 in metros, Hindi and English, premium video, under ₹250 CPM”</button></div>
+  <details class="g-gloss"><summary>What do the terms mean?</summary>
+   <dl>
+    <dt>CPM (₹)</dt><dd>Rate-card price for 1,000 ad views. Lower is cheaper.</dd>
+    <dt>Floor CPM (₹)</dt><dd>The lowest price the property is likely to accept; always at or below the CPM.</dd>
+    <dt>India reach</dt><dd>Monthly users of the property across India.</dd>
+    <dt>Reach in filters</dt><dd>How many of those users match your chosen audience and geography, e.g. only women 25–34 in metros.</dd>
+    <dt>Audience share</dt><dd>Reach in filters as a % of India reach.</dd>
+    <dt>Index</dt><dd>How strongly the property over-delivers your audience vs the Indian average (100 = average, above 100 = better fit).</dd>
+    <dt>OTT / CTV</dt><dd>OTT = streaming apps on phones and web; CTV = streaming on smart TVs.</dd>
+    <dt>Known / Estimated · High / Medium / Low</dt><dd>Every value in a property’s detail view says whether it came from the data or was estimated, how, and how confident we are.</dd>
+   </dl>
+  </details>
+ </div>
+ <button class="btn g-show" id="guideShow" hidden>? How to use this explorer</button>
+ <div class="step-l"><span class="g-n">1</span> Describe your campaign <span class="note">— optional shortcut that sets the filters for you</span></div>
  <div class="brief">
   <div>
    <label class="t note" for="briefText">Paste a brief, get filters</label>
@@ -174,6 +219,7 @@ footer{text-align:center}
  </div>
  <div class="parsed" id="parsed"></div>
 
+ <div class="step-l"><span class="g-n">2</span> Choose filters, then press Apply <span class="note">— pick several options in one filter to widen (OR); each extra filter narrows (AND)</span></div>
  <div class="filters" id="filters">
   <div class="frow"><b>Inventory</b><div class="fgrid" id="invRow"></div></div>
   <div class="frow"><b>Audience</b><div class="fgrid" id="audRow"></div></div>
@@ -187,6 +233,7 @@ footer{text-align:center}
   </div>
  </div>
 
+ <div class="step-l"><span class="g-n">3</span> See what matches <span class="note">— click any row for full details; ☆ adds it to your shortlist; click a column title to sort</span></div>
  <div class="kpis" id="kpis"></div>
 
  <div class="two">
@@ -4819,6 +4866,26 @@ function start(saved){
 }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 }
+</script>
+<script>
+(function(){
+ const g=document.getElementById('guide'),sh=document.getElementById('guideShow');
+ const set=h=>{g.hidden=h;sh.hidden=!h;try{localStorage.setItem('so_guide_hidden',h?'1':'')}catch(e){}};
+ try{if(localStorage.getItem('so_guide_hidden'))set(true)}catch(e){}
+ document.getElementById('guideHide').onclick=()=>set(true);sh.onclick=()=>set(false);
+ document.getElementById('guideTry').onclick=()=>{
+  const t=document.getElementById('briefText');t.value='Reach women 25–34 in metros, Hindi and English, on premium video, under ₹250 CPM.';
+  document.getElementById('briefBtn').click();
+  setTimeout(()=>{document.getElementById('applyBtn').click();setTimeout(()=>document.getElementById('kpis').scrollIntoView({behavior:'smooth',block:'start'}),150)},150);
+ };
+ const tips={'CPM':'Rate-card price in ₹ for 1,000 ad views','Floor':'Lowest price the property is likely to accept (never above CPM)','India reach':'Monthly users across India','Reach in filters':'Users who match your chosen audience and geography','Audience share':'Reach in filters as a % of India reach','Index':'Audience fit vs the Indian average: 100 = average, higher = better fit','Female':'Share of users who are women','25–34':'Share of users aged 25–34','Premium':'Share of users in Premium + Upper-Middle income households','Metro share':'Share of users in the Top 8 metros','Languages':'Languages the property serves','Property':'Ad property (app, OTT, CTV channel or website)','☆':'Star to add to your shortlist'};
+ const kt={'Matching':'How many properties match all your filters','Average CPM':'Average price per 1,000 ad views across the matching properties','Reach in filters':'Total people matching your audience across the results (may overlap between properties)','India reach':'Total monthly users of the matching properties'};
+ function tipify(){
+  document.querySelectorAll('#tbl thead th').forEach(th=>{const t=th.innerText.trim();for(const k in tips){if(t.startsWith(k)){th.title=tips[k]+(th.querySelector('button')?' · click to sort':'');break}}});
+  document.querySelectorAll('#kpis .kpi').forEach(k=>{const t=k.innerText.trim().toLowerCase();for(const x in kt){if(t.startsWith(x.toLowerCase())){k.title=kt[x];break}}});
+ }
+ new MutationObserver(tipify).observe(document.getElementById('viewExplorer'),{childList:true,subtree:true});tipify();
+})();
 </script>
 </body>
 </html>
