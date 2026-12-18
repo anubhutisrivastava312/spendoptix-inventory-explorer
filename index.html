@@ -4946,11 +4946,11 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
  const cols=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#6366f1','#ef4444','#14b8a6','#f97316'];
  const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s.:-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  function deco(){
-  document.querySelectorAll('#tbl tbody td .pname').forEach(el=>{const td=el.parentElement;if(td.dataset.av)return;td.dataset.av=1;const n=el.textContent;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
+  document.querySelectorAll('#tbl tbody td .pname').forEach(el=>{const td=el.closest('td');if(!td||td.dataset.av)return;td.dataset.av=1;const n=el.textContent;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
    const a=document.createElement('span');a.className='av';a.style.background=cols[h%cols.length];a.textContent=ini(n);const w=document.createElement('div');while(td.firstChild)w.appendChild(td.firstChild);td.classList.add('pcell');td.append(a,w);});
-  document.querySelectorAll('#tbl .tag').forEach(t=>{const k=t.textContent.trim().split('/')[0];if(['OTT','CTV','App','Web','Premium'].includes(k))t.classList.add('t-'+k)});
+  document.querySelectorAll('#tbl .tag').forEach(t=>{const k=t.textContent.trim().split('/')[0];if(['OTT','CTV','App','Web','Premium'].includes(k)&&!t.classList.contains('t-'+k))t.classList.add('t-'+k)});
  }
- new MutationObserver(deco).observe(document.getElementById('tbl'),{childList:true,subtree:true});deco();
+ let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;try{deco()}finally{Promise.resolve().then(()=>busy=false)}}).observe(document.getElementById('tbl'),{childList:true,subtree:true});deco();
 })();
 </script>
 </body>
