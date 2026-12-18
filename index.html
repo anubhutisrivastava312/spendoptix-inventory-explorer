@@ -165,6 +165,43 @@ footer{text-align:center}
 .step-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-family:Outfit,Inter,sans-serif;font-weight:600;font-size:16px;margin:22px 0 4px}
 .step-l .note{font-family:Inter,sans-serif;font-weight:400}
 .brief{margin-top:6px}
+
+/* ===== Dribbble-style filter bar ===== */
+:root{--bg:light-dark(#f4f6fb,#0b0d12);--card:light-dark(#ffffff,#14171f);--soft:light-dark(#f1f5fb,#1c202b);--line:light-dark(#e3e9f2,#262b38);--ink:light-dark(#10223a,#eef1f7);--mute:light-dark(#4a5d75,#9aa3b5)}
+.fbar{display:flex;justify-content:space-between;align-items:center;padding:10px 0 6px}
+.fbar h3{display:flex;gap:8px;align-items:center;margin:0;font-size:18px}
+.fbar-r{display:flex;gap:8px}
+.btn.sm{min-height:34px;padding:6px 12px;font-size:13px}
+#clearTop{background:light-dark(#10223a,#fff);color:light-dark(#fff,#10223a);border-color:transparent}
+.frow{grid-template-columns:110px minmax(0,1fr)}
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px 14px}
+.dd{position:relative}
+.dd-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--mute);font-size:14px;text-align:left;transition:border-color .15s}
+.dd-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dd-btn:hover,.dd.open .dd-btn{border-color:var(--sky)}
+.dd-btn.has{color:var(--ink);font-weight:600}
+.dd-btn.changed{box-shadow:0 0 0 2px var(--acc)}
+.dd-pop{position:absolute;z-index:20;top:calc(100% + 6px);left:0;min-width:100%;width:max-content;max-width:min(340px,90vw);max-height:340px;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.dd-pop .chips{display:flex;flex-direction:column;gap:2px}
+.dd-pop .chip{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;border-radius:8px;background:transparent;color:var(--ink);padding:7px 10px;min-height:34px;font-size:14px}
+.dd-pop .chip::before{content:"";flex:none;width:16px;height:16px;border:1.5px solid var(--mute);border-radius:4px}
+.dd-pop .chip:hover{background:var(--soft)}
+.dd-pop .chip[aria-pressed=true]{background:light-dark(#eaf1ff,#1f2a44);color:var(--ink)}
+.dd-pop .chip[aria-pressed=true]::before{background:var(--sky);border-color:var(--sky);content:"✓";color:#fff;font-size:11px;line-height:13px;text-align:center}
+.dd-pop .chip.changed{box-shadow:inset 3px 0 0 var(--acc)}
+.dd-pop details.more{margin:4px 4px 0}
+.dd-clear{width:100%;margin-top:4px;border:0;border-top:1px solid var(--line);background:none;color:var(--sky);font-weight:600;padding:8px;font-size:13px}
+.range input{background:var(--soft);border-color:var(--line);min-height:42px;border-radius:10px;width:100%}
+.range{display:grid;grid-template-columns:1fr auto 1fr}
+/* table badges */
+.av{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;color:#fff;font-weight:700;font-size:12.5px;margin-right:10px;vertical-align:middle;flex:none}
+.pcell{display:flex;align-items:flex-start}
+.tag{border-radius:999px;padding:1px 8px;font-weight:600;border-color:transparent;background:var(--soft)}
+.tag.t-OTT{background:light-dark(#efe7ff,#2a1f47);color:light-dark(#6a3fd6,#b79bff)}
+.tag.t-CTV{background:light-dark(#e6f0ff,#16284a);color:light-dark(#2558c9,#8fb4ff)}
+.tag.t-App{background:light-dark(#e3f7ee,#123526);color:light-dark(#137a4b,#6fdca5)}
+.tag.t-Web{background:light-dark(#fff1e2,#3a2614);color:light-dark(#a8530a,#ffb26b)}
+.tag.t-Premium{background:light-dark(#fdeaf3,#3a1729);color:light-dark(#b0246b,#ff8cc0)}
 </style>
 </head>
 <body>
@@ -221,6 +258,7 @@ footer{text-align:center}
 
  <div class="step-l"><span class="g-n">2</span> Choose filters, then press Apply <span class="note">— pick several options in one filter to widen (OR); each extra filter narrows (AND)</span></div>
  <div class="filters" id="filters">
+  <div class="fbar"><h3><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Filters</h3><div class="fbar-r"><button class="btn sm" id="themeBtn" type="button">☀ Light</button><button class="btn sm" id="clearTop" type="button">Clear all</button></div></div>
   <div class="frow"><b>Inventory</b><div class="fgrid" id="invRow"></div></div>
   <div class="frow"><b>Audience</b><div class="fgrid" id="audRow"></div></div>
   <div class="bar-actions">
@@ -4522,13 +4560,24 @@ function renderFilters(){
       const chip = o => { const on = d[x.k].includes(o), was = a[x.k].includes(o); return `<button class="chip${on !== was ? ' changed' : ''}" data-k="${x.k}" data-o="${esc(o)}" aria-pressed="${on}" title="${esc(INCOME_HINT[o] || '')}">${esc(o)}${x.k === 'income' ? ' <small>(' + INCOME_HINT[o] + ')</small>' : ''}</button>`; };
       const head = x.fold ? x.opts.slice(0, x.fold) : x.opts, tail = x.fold ? x.opts.slice(x.fold) : [];
       const selTail = tail.filter(o => d[x.k].includes(o)).length;
-      return `<div class="f"><label class="t">${x.label}${d[x.k].length ? ' · ' + d[x.k].length + ' selected' : ''}</label><div class="chips">${head.map(chip).join('')}</div>${tail.length ? `<details class="more" ${selTail || state['open_' + x.k] ? 'open' : ''} data-fold="${x.k}"><summary>${x.k === 'geo' ? 'Named states' : 'More affinities'} (${tail.length})</summary><div class="chips" style="margin-top:6px">${tail.map(chip).join('')}</div></details>` : ''}</div>`;
+      const sel = d[x.k], chg = JSON.stringify([...sel].sort()) !== JSON.stringify([...a[x.k]].sort());
+      const summ = !sel.length ? 'All ' + x.label.replace(/ \(.*\)/,'').toLowerCase() : sel.length <= 2 ? sel.join(', ') : sel.length + ' selected';
+      const op = state.ddOpen === x.k;
+      return `<div class="f dd${op ? ' open' : ''}"><label class="t">${x.label}</label><button type="button" class="dd-btn${sel.length ? ' has' : ''}${chg ? ' changed' : ''}" data-dd="${x.k}" aria-expanded="${op}"><span>${esc(summ)}</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="dd-pop"${op ? '' : ' hidden'}><div class="chips">${head.map(chip).join('')}</div>${tail.length ? `<details class="more" ${selTail || state['open_' + x.k] ? 'open' : ''} data-fold="${x.k}"><summary>${x.k === 'geo' ? 'Named states' : 'More affinities'} (${tail.length})</summary><div class="chips" style="margin-top:6px">${tail.map(chip).join('')}</div></details>` : ''}${sel.length ? `<button type="button" class="dd-clear" data-ddclear="${x.k}">Clear ${esc(x.label.replace(/ \(.*\)/,''))}</button>` : ''}</div></div>`;
     }).join('');
   }
   const dirty = JSON.stringify(state.draft) !== JSON.stringify(state.applied);
   $('applyBtn').disabled = !dirty;
   $('pending').textContent = dirty ? 'Changes not applied yet' : '';
 }
+$('filters').addEventListener('click', e => {
+  const b = e.target.closest('.dd-btn');
+  if (b) { state.ddOpen = state.ddOpen === b.dataset.dd ? null : b.dataset.dd; renderFilters(); return; }
+  const cl = e.target.closest('.dd-clear');
+  if (cl) { state.draft[cl.dataset.ddclear] = []; renderFilters(); return; }
+});
+document.addEventListener('click', e => { if (state.ddOpen && !e.target.closest('.dd')) { state.ddOpen = null; renderFilters(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.ddOpen) { state.ddOpen = null; renderFilters(); } });
 $('filters').addEventListener('click', e => {
   const c = e.target.closest('.chip'); if (!c) return;
   const arr = state.draft[c.dataset.k], o = c.dataset.o, i = arr.indexOf(o);
@@ -4885,6 +4934,23 @@ window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude
   document.querySelectorAll('#kpis .kpi').forEach(k=>{const t=k.innerText.trim().toLowerCase();for(const x in kt){if(t.startsWith(x.toLowerCase())){k.title=kt[x];break}}});
  }
  new MutationObserver(tipify).observe(document.getElementById('viewExplorer'),{childList:true,subtree:true});tipify();
+})();
+</script>
+<script>
+(function(){
+ const root=document.documentElement,tb=document.getElementById('themeBtn');
+ const setT=t=>{root.dataset.theme=t;tb.textContent=t==='dark'?'☀ Light':'☾ Dark';try{localStorage.setItem('so_theme',t)}catch(e){}};
+ let t='dark';try{t=localStorage.getItem('so_theme')||'dark'}catch(e){}setT(t);
+ tb.onclick=()=>setT(root.dataset.theme==='dark'?'light':'dark');
+ document.getElementById('clearTop').onclick=()=>document.getElementById('clearBtn').click();
+ const cols=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#6366f1','#ef4444','#14b8a6','#f97316'];
+ const ini=n=>n.replace(/\(.*?\)/g,'').split(/[\s.:-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+ function deco(){
+  document.querySelectorAll('#tbl tbody td .pname').forEach(el=>{const td=el.parentElement;if(td.dataset.av)return;td.dataset.av=1;const n=el.textContent;let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))>>>0;
+   const a=document.createElement('span');a.className='av';a.style.background=cols[h%cols.length];a.textContent=ini(n);const w=document.createElement('div');while(td.firstChild)w.appendChild(td.firstChild);td.classList.add('pcell');td.append(a,w);});
+  document.querySelectorAll('#tbl .tag').forEach(t=>{const k=t.textContent.trim().split('/')[0];if(['OTT','CTV','App','Web','Premium'].includes(k))t.classList.add('t-'+k)});
+ }
+ new MutationObserver(deco).observe(document.getElementById('tbl'),{childList:true,subtree:true});deco();
 })();
 </script>
 </body>
