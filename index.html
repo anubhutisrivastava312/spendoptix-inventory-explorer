@@ -202,12 +202,14 @@ footer{text-align:center}
 .tag.t-App{background:light-dark(#e3f7ee,#123526);color:light-dark(#137a4b,#6fdca5)}
 .tag.t-Web{background:light-dark(#fff1e2,#3a2614);color:light-dark(#a8530a,#ffb26b)}
 .tag.t-Premium{background:light-dark(#fdeaf3,#3a1729);color:light-dark(#b0246b,#ff8cc0)}
+.htop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#themeBtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
 </style>
 </head>
 <body>
 <header>
  <div class="wrap">
-  <h1>SpendOptix inventory explorer</h1>
+  <div class="htop"><h1>SpendOptix inventory explorer</h1><button class="btn sm" id="themeBtn" type="button">☀ Light</button></div>
   <p>Indian OTT, CTV, app and web inventory, cleaned from a 30-line sample into <span id="hdrCount">26</span> properties. Every derived value says whether it is known or estimated, how, and how confident it is.</p>
   <nav role="tablist">
    <button role="tab" id="tabExplorer" aria-selected="true">Explorer</button>
@@ -258,7 +260,7 @@ footer{text-align:center}
 
  <div class="step-l"><span class="g-n">2</span> Choose filters, then press Apply <span class="note">— pick several options in one filter to widen (OR); each extra filter narrows (AND)</span></div>
  <div class="filters" id="filters">
-  <div class="fbar"><h3><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Filters</h3><div class="fbar-r"><button class="btn sm" id="themeBtn" type="button">☀ Light</button><button class="btn sm" id="clearTop" type="button">Clear all</button></div></div>
+  <div class="fbar"><h3><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg> Filters</h3><div class="fbar-r"><button class="btn sm" id="clearTop" type="button">Clear all</button></div></div>
   <div class="frow"><b>Inventory</b><div class="fgrid" id="invRow"></div></div>
   <div class="frow"><b>Audience</b><div class="fgrid" id="audRow"></div></div>
   <div class="bar-actions">
